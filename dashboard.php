@@ -291,7 +291,8 @@ else: ?>
 <tr class="hover:bg-forest-500/10 transition">  <!-- Hoverable table row -->
 <td class="px-4 sm:px-6 py-3">  <!-- Employee cell with optional photo -->
 <div class="flex items-center gap-2">
-<?php        $photo = $scan['photo_path'] ?? null;        if ($photo && file_exists(__DIR__ . '/' . $photo)): ?>  <!-- Check if photo exists -->
+<?php $photo = $scan['photo_path'] ?? null;
+        if ($photo && file_exists(__DIR__ . '/' . $photo)): ?>  <!-- Check if photo exists -->
 <img src="<?php echo htmlspecialchars($photo); ?>" class="w-7 h-7 rounded-full object-cover border border-forest-400/20" alt="">  <!-- Employee photo thumbnail -->
 <?php
         else: ?>
@@ -319,7 +320,7 @@ endif; ?>
 </div>
 
 <!-- Page footer with branding -->
-<footer class="text-center py-6 text-forest-400/30 text-xs tracking-widest uppercase">John Hay Hotels by LANDCO - Camp John Hay, Baguio City</footer>
+<footer class="text-center py-6 text-gold-300/40 text-xs tracking-widest uppercase">John Hay Hotels by LANDCO - Camp John Hay, Baguio City</footer>
 
 <!-- ==================== LIVE REFRESH SCRIPT ==================== -->
 <script>

@@ -23,6 +23,14 @@ if (isset($_GET['delete_id'])) {
     exit;
 }
 
+// --- Handle Remove Photo ---
+if (isset($_GET['remove_photo_id'])) {
+    $stmt = $db->prepare('UPDATE employees SET photo_path = NULL WHERE id = ?');
+    $stmt->execute([$_GET['remove_photo_id']]);
+    header('Location: add_employee.php?edit_id=' . $_GET['remove_photo_id'] . '&photo_removed=1');
+    exit;
+}
+
 // --- Handle Edit Fetch ---
 if (isset($_GET['edit_id'])) {
     $stmt = $db->prepare('SELECT * FROM employees WHERE id = ? AND is_active = 1');
@@ -236,6 +244,10 @@ endforeach; ?>
             <?php
 endif; ?>
             <input id="emp-photo" name="photo" type="file" accept="image/*" class="w-full text-xs text-forest-300/60 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-forest-600/40 file:text-forest-200 hover:file:bg-forest-600/60 transition">
+            <?php if (isset($editingEmp) && $editingEmp['photo_path']): ?>
+                <a href="add_employee.php?remove_photo_id=<?php echo $editingEmp['id']; ?>" onclick="return confirm('Remove this employee\'s photo?')" class="inline-block mt-2 text-xs text-red-400 hover:text-red-300 transition">✕ Remove current photo</a>
+            <?php
+endif; ?>
         </div>
 
         <!-- Submit button -->
@@ -311,7 +323,10 @@ endif; ?>
 <td class="px-6 py-4 text-forest-300/60"><?php echo htmlspecialchars($emp['department']); ?></td>
 <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-gold-300/15 text-gold-300 border border-gold-300/20"><?php echo htmlspecialchars($emp['shift']); ?></span></td>
 <td class="px-6 py-4 text-forest-300/50"><?php echo date('M j, Y', strtotime($emp['created_at'])); ?></td>
-<td class="px-6 py-4 text-center space-x-2">
+<td class="px-6 py-4 text-center space-x-1">
+    <a href="javascript:showQR('<?php echo htmlspecialchars($emp['uuid']); ?>', '<?php echo addslashes($emp['name']); ?>')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-forest-400/10 text-forest-300 hover:bg-forest-400/20 border border-forest-400/20 transition" title="View QR Code">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z"/></svg>
+    </a>
     <a href="add_employee.php?edit_id=<?php echo $emp['id']; ?>" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gold-300/10 text-gold-300 hover:bg-gold-300/20 border border-gold-300/20 transition" title="Edit">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
     </a>
@@ -329,13 +344,51 @@ endif; ?>
 </tbody></table></div></div>
 
 </div>
+<!-- ==================== QR CODE MODAL ==================== -->
+<div id="qr-modal" class="fixed inset-0 z-[999] hidden items-center justify-center" style="background:rgba(0,0,0,0.75);backdrop-filter:blur(4px)">
+    <div class="bg-forest-800 border border-forest-400/20 rounded-2xl p-8 max-w-sm w-full text-center mx-4 shadow-2xl">
+        <h3 id="qr-modal-name" class="text-xl font-bold text-ivory-50 mb-1" style="font-family:'Playfair Display',serif">Employee Name</h3>
+        <p id="qr-modal-id" class="text-forest-400/50 font-mono text-[10px] mb-4"></p>
+        <div class="bg-white rounded-2xl p-3 inline-block shadow-lg mb-4">
+            <img id="qr-modal-img" src="" alt="QR Code" class="w-48 h-48">
+        </div>
+        <div class="flex gap-3">
+            <button onclick="printQR()" class="flex-1 btn-gold text-forest-900 font-semibold py-3 rounded-xl transition text-sm">🖨️ Print QR Badge</button>
+            <button onclick="closeQR()" class="flex-1 bg-forest-600/50 hover:bg-forest-600 border border-forest-400/20 text-sm py-3 rounded-xl transition text-ivory-200 font-semibold">Close</button>
+        </div>
+    </div>
+</div>
+
 <script>
 function confirmDelete(id, name) {
     if (confirm('Are you sure you want to deactivate ' + name + '? They will no longer be able to scan for meals.')) {
         window.location.href = 'add_employee.php?delete_id=' + id;
     }
 }
+function showQR(uuid, name) {
+    const qrData = 'EMP-' + uuid;
+    document.getElementById('qr-modal-name').textContent = name;
+    document.getElementById('qr-modal-id').textContent = qrData;
+    document.getElementById('qr-modal-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(qrData) + '&margin=8&color=1B4332&bgcolor=FFFFFF';
+    const modal = document.getElementById('qr-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+function closeQR() {
+    const modal = document.getElementById('qr-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+function printQR() {
+    const printWin = window.open('', '_blank', 'width=400,height=500');
+    const name = document.getElementById('qr-modal-name').textContent;
+    const src = document.getElementById('qr-modal-img').src;
+    const id = document.getElementById('qr-modal-id').textContent;
+    printWin.document.write('<html><head><title>QR Badge - ' + name + '</title></head><body style="text-align:center;font-family:sans-serif;padding:40px"><h2>' + name + '</h2><img src="' + src + '" style="width:200px;height:200px"><p style="font-size:10px;color:#999">' + id + '</p><p style="font-size:12px">John Hay Hotels - Employee Meal Badge</p></body></html>');
+    printWin.document.close();
+    printWin.onload = function() { printWin.print(); };
+}
 </script>
 <!-- Page footer with hotel branding and location -->
-<footer class="no-print text-center py-6 text-forest-400/30 text-xs tracking-widest uppercase">John Hay Hotels by LANDCO - Camp John Hay, Baguio City</footer>
+<footer class="no-print text-center py-6 text-gold-300/40 text-xs tracking-widest uppercase">John Hay Hotels by LANDCO - Camp John Hay, Baguio City</footer>
 </body></html>

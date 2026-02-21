@@ -1,135 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- ============================================================ -->
+<!-- index.html — Canteen QR Scanner Page                         -->
+<!-- This is the scanner interface used by canteen staff           -->
+<!-- Features: QR camera scanning, manual entry, live scan feed   -->
+<!-- John Hay Hotels Employee Meal Tracker v1.0                   -->
+<!-- ============================================================ -->
 
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8"> <!-- Character encoding for proper text display -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Canteen Scanner — John Hay Hotels</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mobile viewport, no zoom -->
+  <title>Canteen Scanner — John Hay Hotels</title> <!-- Page title -->
+  <script src="https://cdn.tailwindcss.com"></script> <!-- Tailwind CSS framework -->
   <script>
+    // Custom Tailwind color palette matching John Hay Hotels branding
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            forest: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#6EBF8B', 400: '#40916C', 500: '#2D6A4F', 600: '#1B4332', 700: '#143328', 800: '#0D261D', 900: '#081C15' },
-            gold: { 50: '#FFF9E6', 100: '#FFF0BF', 200: '#FFE699', 300: '#D4AF37', 400: '#C9A84C', 500: '#B8941F', 600: '#9A7B0F', 700: '#7D6300' },
-            ivory: { 50: '#FEFDF8', 100: '#FBF8EF', 200: '#F5F0E1', 300: '#EDE5D0' },
+            forest: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#6EBF8B', 400: '#40916C', 500: '#2D6A4F', 600: '#1B4332', 700: '#143328', 800: '#0D261D', 900: '#081C15' },  // Forest green palette
+            gold: { 50: '#FFF9E6', 100: '#FFF0BF', 200: '#FFE699', 300: '#D4AF37', 400: '#C9A84C', 500: '#B8941F', 600: '#9A7B0F', 700: '#7D6300' },  // Gold accent palette
+            ivory: { 50: '#FEFDF8', 100: '#FBF8EF', 200: '#F5F0E1', 300: '#EDE5D0' },  // Ivory/cream palette
           }
         }
       }
     }
   </script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script> <!-- QR code scanning library -->
+  <!-- Google Fonts for premium typography -->
   <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
+      /* Include padding/border in element dimensions */
     }
 
     body {
       font-family: 'Inter', sans-serif;
+      /* Default body font */
       touch-action: manipulation;
+      /* Prevent double-tap zoom on mobile */
     }
 
     h1,
     h2,
     h3 {
       font-family: 'Playfair Display', serif;
+      /* Headings use serif font */
     }
 
+    /* Style the QR reader video element */
     #qr-reader video {
       width: 100% !important;
+      /* Fill the container width */
       border-radius: 1rem;
+      /* Rounded corners on the video */
     }
 
+    /* Hide the default QR reader image placeholder */
     #qr-reader img {
       display: none !important;
+      /* Remove default placeholder image */
     }
 
+    /* Remove the default border from the QR reader first child */
     #qr-reader>div:first-child {
       border: none !important;
+      /* Override library default border */
     }
 
+    /* Fullscreen overlay style for scan results */
     .overlay {
       position: fixed;
+      /* Fixed positioning covers entire screen */
       inset: 0;
+      /* Fill all directions (top, right, bottom, left) */
       z-index: 100;
+      /* Appear above everything */
       display: flex;
+      /* Flexbox for centering content */
       flex-direction: column;
+      /* Stack content vertically */
       align-items: center;
+      /* Center horizontally */
       justify-content: center;
+      /* Center vertically */
       transition: opacity .3s ease;
+      /* Smooth fade transition */
     }
 
+    /* Hidden state for overlays */
     .overlay.hidden {
       opacity: 0;
+      /* Fully transparent */
       pointer-events: none;
+      /* Clicks pass through */
     }
 
+    /* Visible state for overlays */
     .overlay.visible {
       opacity: 1;
+      /* Fully visible */
       pointer-events: all;
+      /* Captures clicks */
     }
 
+    /* Ping animation for the success circle */
     @keyframes ping-ring {
       0% {
         transform: scale(1);
+        /* Start at normal size */
         opacity: .6;
+        /* Semi-transparent */
       }
 
       100% {
         transform: scale(1.8);
+        /* Expand outward */
         opacity: 0;
+        /* Fade to invisible */
       }
     }
 
     .ping {
       animation: ping-ring 1s cubic-bezier(0, 0, .2, 1) infinite;
+      /* Continuous ping animation */
     }
 
+    /* Corner brackets for the scanner frame */
     .corner {
       position: absolute;
+      /* Position relative to scanner container */
       width: 28px;
+      /* Corner bracket size */
       height: 28px;
     }
 
+    /* Top-left corner bracket */
     .corner-tl {
       top: 0;
       left: 0;
       border-top: 3px solid #D4AF37;
+      /* Gold top border */
       border-left: 3px solid #D4AF37;
+      /* Gold left border */
       border-radius: 6px 0 0 0;
+      /* Rounded corner */
     }
 
+    /* Top-right corner bracket */
     .corner-tr {
       top: 0;
       right: 0;
       border-top: 3px solid #D4AF37;
+      /* Gold top border */
       border-right: 3px solid #D4AF37;
+      /* Gold right border */
       border-radius: 0 6px 0 0;
+      /* Rounded corner */
     }
 
+    /* Bottom-left corner bracket */
     .corner-bl {
       bottom: 0;
       left: 0;
       border-bottom: 3px solid #D4AF37;
+      /* Gold bottom border */
       border-left: 3px solid #D4AF37;
+      /* Gold left border */
       border-radius: 0 0 0 6px;
+      /* Rounded corner */
     }
 
+    /* Bottom-right corner bracket */
     .corner-br {
       bottom: 0;
       right: 0;
       border-bottom: 3px solid #D4AF37;
+      /* Gold bottom border */
       border-right: 3px solid #D4AF37;
+      /* Gold right border */
       border-radius: 0 0 6px 0;
+      /* Rounded corner */
     }
 
+    /* Laser scan line animation */
     @keyframes laser {
       0% {
         top: 8%;
+        /* Start near top */
         opacity: 1;
       }
 
@@ -139,7 +201,9 @@
 
       50% {
         top: 88%;
+        /* Move to bottom */
         opacity: .4;
+        /* Dim slightly */
       }
 
       52% {
@@ -148,134 +212,216 @@
 
       100% {
         top: 8%;
+        /* Return to top */
       }
     }
 
+    /* Moving laser line in the scanner */
     .laser {
       position: absolute;
+      /* Position within scanner container */
       left: 4%;
+      /* Inset from edges */
       right: 4%;
       height: 2px;
+      /* Thin line */
       background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+      /* Gold gradient laser */
       box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+      /* Gold glow effect */
       animation: laser 2.4s linear infinite;
+      /* Continuous scan animation */
     }
 
+    /* Subtle pine tree pattern in the background */
     .pine-pattern {
       background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M30 10L20 30h8L22 50h16L32 30h8z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      /* SVG pine tree pattern */
     }
   </style>
 </head>
 
+<!-- Page body with dark forest green gradient and pine pattern -->
+
 <body class="min-h-screen flex flex-col pine-pattern"
   style="background: linear-gradient(160deg, #081C15 0%, #1B4332 40%, #143328 100%);">
 
-  <!-- TOP GOLD ACCENT -->
+  <!-- Top gold accent line -->
   <div
     class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-50">
   </div>
 
-  <!-- ═══════════════════════════════════════════════════════════
-     HEADER
-════════════════════════════════════════════════════════════ -->
+  <!-- ==================== HEADER ==================== -->
   <header
-    class="bg-forest-800/70 border-b border-forest-400/15 px-5 py-4 flex items-center justify-between shrink-0 backdrop-blur-md">
+    class="bg-forest-800/70 border-b border-forest-400/15 px-4 sm:px-5 py-4 flex items-center justify-between shrink-0 backdrop-blur-md">
+    <!-- Sticky header with glassmorphism -->
+    <!-- Left: Hotel logo and live clock -->
     <div class="flex items-center gap-3">
+      <!-- Pine tree icon in gold container -->
       <div class="w-9 h-9 rounded-xl flex items-center justify-center border border-gold-300/30"
         style="background: rgba(212,175,55,0.1);">
         <svg class="w-5 h-5 text-gold-300" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 2L8 8h3L7 14h3l-4 8h12l-4-8h3l-4-6h3L12 2z" />
+          <path d="M12 2L8 8h3L7 14h3l-4 8h12l-4-8h3l-4-6h3L12 2z" /> <!-- Pine tree SVG -->
         </svg>
       </div>
       <div>
-        <p class="font-semibold text-ivory-100 text-sm leading-tight">John Hay Hotels</p>
-        <p class="text-forest-300/50 text-xs" id="clock"></p>
+        <p class="font-semibold text-ivory-100 text-sm leading-tight">John Hay Hotels</p> <!-- Brand name -->
+        <p class="text-forest-300/50 text-xs" id="clock"></p> <!-- Live clock (updated by JS) -->
       </div>
     </div>
-    <div id="meal-badge"
-      class="text-xs font-bold px-3 py-1.5 rounded-full bg-forest-600/50 text-forest-300/60 border border-forest-400/15">
-      Loading…
+    <!-- Right side: Scan history button and active meal badge -->
+    <div class="flex items-center gap-2">
+      <!-- Scan History button — opens the history modal -->
+      <button onclick="toggleScanHistory()"
+        class="text-xs font-medium px-3 py-1.5 rounded-full bg-forest-600/40 text-forest-300/70 border border-forest-400/15 hover:bg-forest-600/60 hover:text-gold-300 transition"
+        title="View scan history">
+        📋 History
+      </button>
+      <!-- Active meal period badge -->
+      <div id="meal-badge"
+        class="text-xs font-bold px-3 py-1.5 rounded-full bg-forest-600/50 text-forest-300/60 border border-forest-400/15">
+        Loading… <!-- Placeholder text, updated by JS -->
+      </div>
     </div>
   </header>
 
-  <!-- ═══════════════════════════════════════════════════════════
-     SCANNER
-════════════════════════════════════════════════════════════ -->
-  <main class="flex-1 flex flex-col items-center justify-center p-6 gap-6">
+  <!-- ==================== SCANNER AREA ==================== -->
+  <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 gap-4 sm:gap-6">
 
+    <!-- Instruction text -->
     <p class="text-gold-300/70 text-xs font-medium uppercase tracking-[0.2em]">Point camera at employee QR</p>
 
+    <!-- Scanner container with decorative corner brackets and laser line -->
     <div class="relative w-full max-w-sm">
-      <div class="corner corner-tl"></div>
-      <div class="corner corner-tr"></div>
-      <div class="corner corner-bl"></div>
-      <div class="corner corner-br"></div>
-      <div class="laser"></div>
-      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black/50" style="min-height:300px;"></div>
+      <div class="corner corner-tl"></div> <!-- Top-left gold bracket -->
+      <div class="corner corner-tr"></div> <!-- Top-right gold bracket -->
+      <div class="corner corner-bl"></div> <!-- Bottom-left gold bracket -->
+      <div class="corner corner-br"></div> <!-- Bottom-right gold bracket -->
+      <div class="laser"></div> <!-- Animated laser scan line -->
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black/50" style="min-height:280px;"></div>
+      <!-- QR reader container (initialized by JS) -->
     </div>
 
+    <!-- Helper text -->
     <p class="text-forest-400/40 text-xs text-center max-w-xs">
-      Automatic detection — no button press required.
+      Automatic detection — no button press required. <!-- Inform user scanning is automatic -->
     </p>
 
+    <!-- Manual entry fallback (expandable) -->
     <details class="w-full max-w-sm">
       <summary
         class="text-forest-400/40 text-xs cursor-pointer hover:text-gold-300/60 transition select-none text-center">
-        Manual Entry (Fallback)</summary>
+        Manual Entry (Fallback)</summary> <!-- Click to expand manual entry -->
       <div class="mt-3 flex gap-2">
         <input id="manual-uuid" type="text" placeholder="EMP-xxxxxx…"
           class="flex-1 bg-forest-800/60 border border-forest-400/25 text-ivory-100 rounded-xl px-4 py-2.5 text-sm focus:border-gold-300/50 focus:outline-none transition">
+        <!-- UUID text input -->
         <button id="manual-submit" onclick="manualSubmit()"
           class="text-forest-900 px-4 py-2.5 rounded-xl text-sm font-medium transition"
           style="background: linear-gradient(135deg, #D4AF37, #C9A84C);">
-          Submit
+          Submit <!-- Manual submit button -->
         </button>
       </div>
     </details>
 
+    <!-- ==================== RECENT SCANS FEED ==================== -->
+    <div class="w-full max-w-sm mt-2">
+      <div class="flex items-center justify-between mb-2"> <!-- Feed header -->
+        <p class="text-forest-400/50 text-[10px] font-medium uppercase tracking-wider">Recent Scans</p> <!-- Title -->
+        <span class="flex items-center gap-1 text-[10px] text-forest-400/40"> <!-- Live indicator -->
+          <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Live <!-- Animated green dot -->
+        </span>
+      </div>
+      <div id="scan-feed" class="space-y-1.5 max-h-40 overflow-y-auto"> <!-- Scrollable feed container -->
+        <p class="text-forest-400/30 text-xs text-center py-3">No scans yet today</p> <!-- Default empty state -->
+      </div>
+    </div>
+
   </main>
 
-  <!-- ═══════════════════════════════════════════════════════════
-     SUCCESS OVERLAY
-════════════════════════════════════════════════════════════ -->
+  <!-- ==================== SUCCESS OVERLAY ==================== -->
+  <!-- Shown when a scan is approved (meal claimed successfully) -->
   <div id="overlay-success" class="overlay hidden" style="background: rgba(27,67,50,0.97);">
-    <div class="relative flex items-center justify-center mb-6">
+    <!-- Animated ping ring behind the check circle -->
+    <div class="relative flex items-center justify-center mb-4">
       <div class="ping absolute w-28 h-28 rounded-full" style="background: rgba(110,191,139,0.25);"></div>
+      <!-- Expanding ring -->
       <div class="w-28 h-28 rounded-full flex items-center justify-center"
         style="background: rgba(110,191,139,0.2); border: 2px solid rgba(110,191,139,0.3);">
         <svg class="w-14 h-14 text-forest-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /> <!-- Checkmark SVG -->
         </svg>
       </div>
     </div>
+    <!-- Employee photo (shown if available) -->
+    <img id="s-photo" src="" class="w-16 h-16 rounded-full object-cover border-2 border-gold-300/30 mb-2 hidden" alt="">
+    <!-- Photo element, hidden by default -->
     <p class="text-gold-300/80 text-xs font-medium uppercase tracking-[0.25em] mb-2">Meal Approved</p>
-    <p id="s-name" class="text-ivory-50 text-4xl font-black text-center px-6 mb-1"
-      style="font-family: 'Playfair Display', serif;">—</p>
-    <p id="s-dept" class="text-forest-300/60 text-base mb-5">—</p>
+    <!-- Status label -->
+    <p id="s-name" class="text-ivory-50 text-3xl sm:text-4xl font-black text-center px-6 mb-1"
+      style="font-family: 'Playfair Display', serif;">—</p> <!-- Employee name -->
+    <p id="s-dept" class="text-forest-300/60 text-sm sm:text-base mb-5">—</p> <!-- Department & shift -->
+    <!-- Meal type badge -->
     <div class="flex items-center gap-2 rounded-full px-6 py-2.5 border border-gold-300/30"
       style="background: rgba(212,175,55,0.1);">
-      <span id="s-meal-icon" class="text-xl">🍽️</span>
-      <span id="s-meal" class="text-gold-300 font-bold text-lg">—</span>
+      <span id="s-meal-icon" class="text-xl">🍽️</span> <!-- Meal emoji -->
+      <span id="s-meal" class="text-gold-300 font-bold text-lg">—</span> <!-- Meal name -->
     </div>
-    <p id="s-time" class="text-forest-400/40 text-sm mt-4">—</p>
+    <p id="s-time" class="text-forest-400/40 text-sm mt-4">—</p> <!-- Scan time -->
+    <!-- Extra Rice button — canteen staff taps this to add extra rice to the meal -->
+    <button id="extra-rice-btn" onclick="toggleExtraRice()"
+      class="w-full max-w-xs mt-3 px-6 py-3 rounded-xl text-sm font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 bg-gold-300/20 text-gold-300 border border-gold-300/30 hover:bg-gold-300/30">
+      🍚 Extra Rice
+    </button>
   </div>
 
-  <!-- ═══════════════════════════════════════════════════════════
-     ERROR OVERLAY
-════════════════════════════════════════════════════════════ -->
+  <!-- ==================== ERROR OVERLAY ==================== -->
+  <!-- Shown when a scan is rejected (error) -->
   <div id="overlay-error" class="overlay hidden" style="background: rgba(127,29,29,0.97);">
+    <!-- Error X icon circle -->
     <div class="w-28 h-28 rounded-full flex items-center justify-center mb-6"
       style="background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.15);">
       <svg class="w-14 h-14 text-red-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> <!-- X mark SVG -->
       </svg>
     </div>
     <p class="text-red-200/70 text-xs font-medium uppercase tracking-[0.25em] mb-2">Scan Rejected</p>
-    <p id="e-title" class="text-white text-3xl font-black text-center px-8 mb-3"
-      style="font-family: 'Playfair Display', serif;">—</p>
-    <p id="e-msg" class="text-red-200/80 text-base text-center px-10 leading-relaxed">—</p>
+    <!-- Status label -->
+    <p id="e-title" class="text-white text-2xl sm:text-3xl font-black text-center px-8 mb-3"
+      style="font-family: 'Playfair Display', serif;">—</p> <!-- Error title -->
+    <p id="e-msg" class="text-red-200/80 text-sm sm:text-base text-center px-10 leading-relaxed">—</p>
+    <!-- Error message -->
   </div>
 
+  <!-- ==================== SCAN HISTORY MODAL ==================== -->
+  <!-- Full-screen modal showing today's complete scan history -->
+  <!-- Canteen staff can open this to verify if an employee already scanned -->
+  <div id="history-modal" class="overlay hidden" style="background: rgba(8,28,21,0.97);">
+    <div class="w-full max-w-lg mx-auto px-4 py-6 flex flex-col max-h-screen">
+      <!-- Modal header with title and close button -->
+      <div class="flex items-center justify-between mb-4 shrink-0">
+        <div>
+          <h2 class="text-lg font-bold text-ivory-100" style="font-family: 'Playfair Display', serif;">Scan History</h2>
+          <p class="text-forest-400/50 text-xs">Today's meal scans</p>
+        </div>
+        <button onclick="toggleScanHistory()"
+          class="w-9 h-9 rounded-xl bg-forest-600/40 border border-forest-400/15 flex items-center justify-center text-forest-300/60 hover:text-gold-300 hover:bg-forest-600/60 transition">
+          ✕ <!-- Close button -->
+        </button>
+      </div>
+      <!-- Scrollable scan history list -->
+      <div id="history-list" class="flex-1 overflow-y-auto px-1" style="-webkit-overflow-scrolling: touch;">
+        <p class="text-forest-400/40 text-xs text-center py-6">Loading...</p> <!-- Default loading state -->
+      </div>
+      <!-- Refresh button at the bottom -->
+      <button onclick="loadScanHistory()"
+        class="mt-4 shrink-0 w-full px-4 py-2.5 rounded-xl text-sm font-medium bg-forest-600/40 text-forest-300/60 border border-forest-400/15 hover:bg-forest-600/60 hover:text-gold-300 transition">
+        🔄 Refresh List
+      </button>
+    </div>
+  </div>
+
+  <!-- Load the scanner JavaScript module -->
   <script src="assets/js/scanner.js"></script>
 </body>
 

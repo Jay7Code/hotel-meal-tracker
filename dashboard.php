@@ -102,62 +102,12 @@ $mealColors = [ // Tailwind CSS color classes per meal type
     'Lunch' => ['bg' => 'bg-forest-300/15', 'text' => 'text-forest-300', 'border' => 'border-forest-300/25'],
     'Dinner' => ['bg' => 'bg-purple-400/15', 'text' => 'text-purple-300', 'border' => 'border-purple-400/25'],
 ];
-?>
-<!-- HTML output begins here -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">                          <!-- Character encoding for proper text display -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Mobile responsive viewport -->
-<title>Dashboard — John Hay Hotels</title>       <!-- Page title shown in browser tab -->
-<script src="https://cdn.tailwindcss.com"></script>  <!-- Tailwind CSS framework -->
-<script>
-// Tailwind configuration: custom color palette matching John Hay Hotels branding
-tailwind.config = { theme: { extend: { colors: {
-  forest: {50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#6EBF8B',400:'#40916C',500:'#2D6A4F',600:'#1B4332',700:'#143328',800:'#0D261D',900:'#081C15'},  // Forest green palette
-  gold:   {50:'#FFF9E6',100:'#FFF0BF',200:'#FFE699',300:'#D4AF37',400:'#C9A84C',500:'#B8941F',600:'#9A7B0F',700:'#7D6300'},  // Gold accent palette
-  ivory:  {50:'#FEFDF8',100:'#FBF8EF',200:'#F5F0E1',300:'#EDE5D0'},  // Ivory/cream palette
-}}}}
-</script>
-<!-- Google Fonts: Playfair Display for headings, Inter for body text -->
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-body{font-family:'Inter',sans-serif}             /* Default body font */
-h1,h2,h3{font-family:'Playfair Display',serif}   /* Headings use serif font */
-.card{background:rgba(27,67,50,0.6);border:1px solid rgba(64,145,108,0.2);transition:transform .15s,box-shadow .15s}  /* Semi-transparent card style */
-.card:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(0,0,0,.3)}  /* Card hover lift effect */
-.btn-gold{background:linear-gradient(135deg,#D4AF37,#C9A84C,#B8941F);box-shadow:0 4px 15px rgba(212,175,55,.35)}  /* Gold gradient button */
-.btn-gold:hover{box-shadow:0 6px 25px rgba(212,175,55,.55);transform:translateY(-1px)}  /* Button hover glow */
-</style>
-</head>
-<!-- Page body with dark forest green gradient background -->
-<body class="min-h-screen text-ivory-100" style="background:linear-gradient(160deg,#081C15 0%,#1B4332 35%,#143328 65%,#0D261D 100%)">
-<!-- Top gold accent line -->
-<div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-50"></div>
 
-<!-- ==================== NAVBAR ==================== -->
-<nav class="bg-forest-800/70 border-b border-forest-400/15 backdrop-blur-md sticky top-0 z-50">  <!-- Sticky glassmorphism navbar -->
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">  <!-- Centered container with responsive padding -->
-<!-- Left side: Hotel logo and name -->
-<div class="flex items-center gap-3">
-<!-- Pine tree icon in gold circle -->
-<div class="w-9 h-9 rounded-xl flex items-center justify-center border border-gold-300/30" style="background:rgba(212,175,55,0.1)">
-<svg class="w-5 h-5 text-gold-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L8 8h3L7 14h3l-4 8h12l-4-8h3l-4-6h3L12 2z"/></svg>  <!-- Pine tree SVG icon -->
-</div>
-<div>
-<span class="font-semibold text-ivory-100 text-sm">John Hay Hotels</span>  <!-- Brand name -->
-<span class="text-forest-300/50 text-xs ml-2">Dashboard</span>  <!-- Page identifier -->
-</div>
-</div>
-<!-- Right side: Navigation links -->
-<div class="flex items-center gap-2 sm:gap-4 flex-wrap">
-<span class="text-forest-300/40 text-sm hidden sm:inline"><?php echo $adminUsername; ?></span>  <!-- Admin username (hidden on mobile) -->
-<a href="reports.php" class="text-forest-300/60 hover:text-gold-300 text-sm transition">Reports</a>  <!-- Reports page link -->
-<a href="add_employee.php" class="text-forest-300/60 hover:text-gold-300 text-sm transition">HR Portal</a>  <!-- HR Portal link -->
-<a href="logout.php" class="bg-forest-600/50 hover:bg-forest-600 border border-forest-400/20 text-sm px-3 sm:px-4 py-2 rounded-lg transition text-ivory-200">Sign Out</a>  <!-- Logout button -->
-</div>
-</div>
-</nav>
+$pageTitle = 'Dashboard — John Hay Hotels';
+$pageLabel = 'Dashboard';
+$noPrint = false;
+require __DIR__ . '/includes/header.php';
+?>
 
 <!-- ==================== MAIN CONTENT ==================== -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
@@ -319,9 +269,6 @@ endif; ?>
 </div>
 </div>
 
-<!-- Page footer with branding -->
-<footer class="text-center py-6 text-gold-300/40 text-xs tracking-widest uppercase">John Hay Hotels by LANDCO - Camp John Hay, Baguio City</footer>
-
 <!-- ==================== LIVE REFRESH SCRIPT ==================== -->
 <script>
 // Meal type icons used for building dynamic table rows
@@ -354,7 +301,7 @@ async function refreshScans() {
                 ? `<img src="${s.photo}" class="w-7 h-7 rounded-full object-cover border border-forest-400/20" alt="">`  // Photo thumbnail
                 : `<div class="w-7 h-7 rounded-full bg-forest-600/50 flex items-center justify-center text-xs text-forest-300/50 border border-forest-400/20">${s.name.charAt(0).toUpperCase()}</div>`;  // Initials fallback
             const riceTag = s.extra_rice ? '<span class="text-[10px] bg-gold-300/20 text-gold-300 px-1.5 py-0.5 rounded border border-gold-300/20">🍚 Yes</span>' : '<span class="text-forest-400/30 text-[10px]">—</span>';  // Extra rice badge
-            html += `<tr class="hover:bg-forest-500/10 transition">  <!-- Hoverable row -->
+            html += `<tr class="hover:bg-forest-500/10 transition">
                 <td class="px-4 sm:px-6 py-3"><div class="flex items-center gap-2">${avatar}<span class="font-medium text-ivory-100">${s.name}</span></div></td>
                 <td class="px-4 sm:px-6 py-3 text-forest-300/60">${s.department}</td>
                 <td class="px-4 sm:px-6 py-3"><span class="px-2 py-0.5 rounded-lg text-xs font-semibold ${mc.bg} ${mc.text} border ${mc.border}">${s.meal}</span></td>
@@ -370,5 +317,7 @@ async function refreshScans() {
 
 setInterval(refreshScans, 5000);                             // Auto-refresh every 5 seconds (5000ms)
 </script>
-</body>
-</html>
+
+<!-- Page footer -->
+<?php require __DIR__ . '/includes/footer.php'; ?>
+

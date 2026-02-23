@@ -158,64 +158,11 @@ $csvUrl = 'export_csv.php?start=' . urlencode($startDate) . '&end=' . urlencode(
 if ($department !== '') { // If department filter is active
     $csvUrl .= '&department=' . urlencode($department); // Append department parameter to CSV URL
 }
-?>
-<!-- ============================================================ -->
-<!-- HTML output begins here                                      -->
-<!-- ============================================================ -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">                          <!-- Character encoding for proper text display -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Mobile responsive viewport settings -->
-<!-- Dynamic page title showing the date or date range being viewed -->
-<title>Reports — <?php echo date('M j, Y', strtotime($startDate)); ?><?php echo $isSingleDay ? '' : ' to ' . date('M j, Y', strtotime($endDate)); ?> | John Hay Hotels</title>
-<script src="https://cdn.tailwindcss.com"></script>  <!-- Tailwind CSS framework loaded from CDN -->
-<script>
-// Custom Tailwind color palette matching John Hay Hotels branding
-tailwind.config = { theme: { extend: { colors: {
-  forest: {50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#6EBF8B',400:'#40916C',500:'#2D6A4F',600:'#1B4332',700:'#143328',800:'#0D261D',900:'#081C15'},  // Forest green palette (primary brand color)
-  gold:   {50:'#FFF9E6',100:'#FFF0BF',200:'#FFE699',300:'#D4AF37',400:'#C9A84C',500:'#B8941F',600:'#9A7B0F',700:'#7D6300'},  // Gold accent palette (premium look)
-  ivory:  {50:'#FEFDF8',100:'#FBF8EF',200:'#F5F0E1',300:'#EDE5D0'},  // Ivory/cream palette (text and backgrounds)
-}}}}
-</script>
-<!-- Google Fonts: Playfair Display for headings, Inter for body text -->
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-body{font-family:'Inter',sans-serif}             /* Default body font — clean sans-serif */
-h1,h2,h3{font-family:'Playfair Display',serif}   /* Headings use elegant serif font */
-.card{background:rgba(27,67,50,0.6);border:1px solid rgba(64,145,108,0.2)}  /* Semi-transparent glassmorphism card */
-.btn-gold{background:linear-gradient(135deg,#D4AF37,#C9A84C,#B8941F);box-shadow:0 4px 15px rgba(212,175,55,.35)}  /* Gold gradient button with glow shadow */
-.btn-gold:hover{box-shadow:0 6px 25px rgba(212,175,55,.55);transform:translateY(-1px)}  /* Button hover: stronger glow + slight lift */
-/* Print-friendly styles: hide navigation elements and use white background for printing */
-@media print{.no-print{display:none!important}body{background:#fff!important;color:#1a1a1a!important}.card{background:#f9f9f9!important;border:1px solid #ddd!important}table{color:#1a1a1a!important}th,td{border:1px solid #ccc}h1,h2,p,span{color:#1a1a1a!important}}
-</style>
-</head>
-<!-- Page body with dark forest green diagonal gradient background -->
-<body class="min-h-screen text-ivory-100" style="background:linear-gradient(160deg,#081C15 0%,#1B4332 35%,#143328 65%,#0D261D 100%)">
-<!-- Decorative top gold accent line spanning full width -->
-<div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-50"></div>
 
-<!-- ==================== NAVIGATION BAR ==================== -->
-<nav class="no-print bg-forest-800/70 border-b border-forest-400/15 backdrop-blur-md sticky top-0 z-50">  <!-- Sticky glassmorphism navbar, hidden when printing -->
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">  <!-- Centered container with responsive padding -->
-<!-- Left side: Hotel logo and page identifier -->
-<div class="flex items-center gap-3">
-<!-- Pine tree logo icon inside a gold-tinted rounded container -->
-<div class="w-9 h-9 rounded-xl flex items-center justify-center border border-gold-300/30" style="background:rgba(212,175,55,0.1)">
-<svg class="w-5 h-5 text-gold-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L8 8h3L7 14h3l-4 8h12l-4-8h3l-4-6h3L12 2z"/></svg>  <!-- Pine tree SVG icon -->
-</div>
-<div>
-<span class="font-semibold text-ivory-100 text-sm">John Hay Hotels</span>  <!-- Brand name text -->
-<span class="text-forest-300/50 text-xs ml-2">Management Reports</span>  <!-- Page identifier label -->
-</div>
-</div>
-<!-- Right side: Admin username and navigation links -->
-<div class="flex items-center gap-2 sm:gap-4 flex-wrap">
-<span class="text-forest-300/40 text-sm hidden sm:inline"><?php echo $adminUsername; ?></span>  <!-- Show admin username on desktop (hidden on mobile) -->
-<a href="dashboard.php" class="text-forest-300/60 hover:text-gold-300 text-sm transition">Dashboard</a>  <!-- Link to Dashboard page -->
-<a href="add_employee.php" class="text-forest-300/60 hover:text-gold-300 text-sm transition">HR Portal</a>  <!-- Link to HR Portal (employee management) -->
-<a href="logout.php" class="bg-forest-600/50 hover:bg-forest-600 border border-forest-400/20 text-sm px-3 sm:px-4 py-2 rounded-lg transition text-ivory-200">Sign Out</a>  <!-- Sign out button with hover effect -->
-</div></div></nav>
+$pageTitle = 'Reports — ' . date('M j, Y', strtotime($startDate)) . ($isSingleDay ? '' : ' to ' . date('M j, Y', strtotime($endDate))) . ' | John Hay Hotels';
+$pageLabel = 'Management Reports';
+require __DIR__ . '/includes/header.php';
+?>
 
 <!-- ==================== MAIN CONTENT AREA ==================== -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-10">
@@ -410,6 +357,6 @@ endif; ?>
 </tbody></table></div></div>
 
 </div>
-<!-- Page footer with hotel branding -->
-<footer class="no-print text-center py-6 text-gold-300/40 text-xs tracking-widest uppercase">John Hay Hotels by LANDCO - Camp John Hay, Baguio City</footer>
-</body></html>
+<!-- Page footer -->
+<?php require __DIR__ . '/includes/footer.php'; ?>
+

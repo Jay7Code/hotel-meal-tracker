@@ -154,6 +154,7 @@ $logId = $db->lastInsertId(); // Get the auto-generated meal_log ID for extra ri
 echo json_encode([
     'status' => 'success', // Success status
     'log_id' => (int)$logId, // Meal log ID (used for extra rice toggle)
+    'employee_id' => (int)$employee['id'], // Employee ID for profile card display
     'employee_name' => $employee['name'], // Employee name for display
     'department' => $employee['department'], // Department for display
     'shift' => $employee['shift'], // Shift type for display

@@ -341,38 +341,78 @@
 
   <!-- ==================== SUCCESS OVERLAY ==================== -->
   <!-- Shown when a scan is approved (meal claimed successfully) -->
+  <!-- Staff must manually dismiss via Done button so Extra Rice stays available -->
   <div id="overlay-success" class="overlay hidden" style="background: rgba(27,67,50,0.97);">
-    <!-- Animated ping ring behind the check circle -->
-    <div class="relative flex items-center justify-center mb-4">
-      <div class="ping absolute w-28 h-28 rounded-full" style="background: rgba(110,191,139,0.25);"></div>
-      <!-- Expanding ring -->
-      <div class="w-28 h-28 rounded-full flex items-center justify-center"
-        style="background: rgba(110,191,139,0.2); border: 2px solid rgba(110,191,139,0.3);">
-        <svg class="w-14 h-14 text-forest-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /> <!-- Checkmark SVG -->
-        </svg>
+    <div class="w-full max-w-sm mx-auto px-4 flex flex-col items-center">
+
+      <!-- Animated ping ring behind the check circle -->
+      <div class="relative flex items-center justify-center mb-5">
+        <div class="ping absolute w-24 h-24 rounded-full" style="background: rgba(110,191,139,0.25);"></div>
+        <div class="w-24 h-24 rounded-full flex items-center justify-center"
+          style="background: rgba(110,191,139,0.2); border: 2px solid rgba(110,191,139,0.3);">
+          <svg class="w-12 h-12 text-forest-300" fill="none" stroke="currentColor" stroke-width="2.5"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        </div>
       </div>
+
+      <p class="text-gold-300/80 text-xs font-medium uppercase tracking-[0.25em] mb-4">Meal Approved</p>
+
+      <!-- ===== Employee Profile Card ===== -->
+      <div class="w-full rounded-2xl p-5 border border-forest-400/20 mb-4" style="background: rgba(13,38,29,0.7);">
+        <div class="flex flex-col items-center mb-4">
+          <!-- Large employee photo or initials avatar -->
+          <div id="s-avatar-wrap" class="mb-3">
+            <img id="s-photo" src="" class="w-20 h-20 rounded-full object-cover border-2 border-gold-300/30 hidden"
+              alt="">
+            <div id="s-initials"
+              class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold text-gold-300 border-2 border-gold-300/30"
+              style="background: rgba(212,175,55,0.12);">—</div>
+          </div>
+          <!-- Employee name -->
+          <p id="s-name" class="text-ivory-50 text-2xl sm:text-3xl font-black text-center leading-tight"
+            style="font-family: 'Playfair Display', serif;">—</p>
+          <!-- Employee ID -->
+          <p id="s-emp-id" class="text-forest-400/50 text-xs mt-1 font-mono"></p>
+        </div>
+
+        <!-- Profile details grid -->
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <!-- Department -->
+          <div class="rounded-xl px-3 py-2.5 border border-forest-400/15" style="background: rgba(30,70,50,0.5);">
+            <p class="text-forest-400/50 text-[10px] uppercase tracking-wider mb-0.5">Department</p>
+            <p id="s-dept" class="text-ivory-100 font-medium text-xs truncate">—</p>
+          </div>
+          <!-- Shift -->
+          <div class="rounded-xl px-3 py-2.5 border border-forest-400/15" style="background: rgba(30,70,50,0.5);">
+            <p class="text-forest-400/50 text-[10px] uppercase tracking-wider mb-0.5">Shift</p>
+            <p id="s-shift" class="text-ivory-100 font-medium text-xs">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal type badge -->
+      <div class="flex items-center gap-2 rounded-full px-6 py-2.5 border border-gold-300/30 mb-2"
+        style="background: rgba(212,175,55,0.1);">
+        <span id="s-meal-icon" class="text-xl">🍽️</span>
+        <span id="s-meal" class="text-gold-300 font-bold text-lg">—</span>
+      </div>
+
+      <p id="s-time" class="text-forest-400/40 text-sm mb-3">—</p>
+
+      <!-- Extra Rice button — stays available until staff taps Done -->
+      <button id="extra-rice-btn" onclick="toggleExtraRice()"
+        class="w-full mt-1 px-6 py-3 rounded-xl text-sm font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 bg-gold-300/20 text-gold-300 border border-gold-300/30 hover:bg-gold-300/30">
+        🍚 Extra Rice
+      </button>
+
+      <!-- Done button — dismisses overlay and allows new scans -->
+      <button id="dismiss-btn" onclick="dismissSuccess()"
+        class="w-full mt-2 px-6 py-3 rounded-xl text-sm font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 bg-forest-500/30 text-forest-300 border border-forest-400/20 hover:bg-forest-500/50 hover:text-ivory-100">
+        ✓ Done — Next Scan
+      </button>
     </div>
-    <!-- Employee photo (shown if available) -->
-    <img id="s-photo" src="" class="w-16 h-16 rounded-full object-cover border-2 border-gold-300/30 mb-2 hidden" alt="">
-    <!-- Photo element, hidden by default -->
-    <p class="text-gold-300/80 text-xs font-medium uppercase tracking-[0.25em] mb-2">Meal Approved</p>
-    <!-- Status label -->
-    <p id="s-name" class="text-ivory-50 text-3xl sm:text-4xl font-black text-center px-6 mb-1"
-      style="font-family: 'Playfair Display', serif;">—</p> <!-- Employee name -->
-    <p id="s-dept" class="text-forest-300/60 text-sm sm:text-base mb-5">—</p> <!-- Department & shift -->
-    <!-- Meal type badge -->
-    <div class="flex items-center gap-2 rounded-full px-6 py-2.5 border border-gold-300/30"
-      style="background: rgba(212,175,55,0.1);">
-      <span id="s-meal-icon" class="text-xl">🍽️</span> <!-- Meal emoji -->
-      <span id="s-meal" class="text-gold-300 font-bold text-lg">—</span> <!-- Meal name -->
-    </div>
-    <p id="s-time" class="text-forest-400/40 text-sm mt-4">—</p> <!-- Scan time -->
-    <!-- Extra Rice button — canteen staff taps this to add extra rice to the meal -->
-    <button id="extra-rice-btn" onclick="toggleExtraRice()"
-      class="w-full max-w-xs mt-3 px-6 py-3 rounded-xl text-sm font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 bg-gold-300/20 text-gold-300 border border-gold-300/30 hover:bg-gold-300/30">
-      🍚 Extra Rice
-    </button>
   </div>
 
   <!-- ==================== ERROR OVERLAY ==================== -->

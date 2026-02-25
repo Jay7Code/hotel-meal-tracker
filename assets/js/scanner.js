@@ -127,36 +127,58 @@ async function toggleExtraRice() {
 // Make toggleExtraRice available globally for onclick handler
 window.toggleExtraRice = toggleExtraRice;
 
+// ==================== DISMISS SUCCESS OVERLAY ====================
+// Called when canteen staff taps the "Done" button on the success overlay
+function dismissSuccess() {
+    hideOverlays();                              // Hide all overlays
+    isProcessing = false;                        // Allow new scans to be processed
+}
+window.dismissSuccess = dismissSuccess;          // Make available for onclick handler
+
 // ==================== API RESPONSE HANDLER ====================
 // Processes the scan result from the backend and shows appropriate overlay
 function handleResult(data) {
     if (data.status === 'success') {             // If scan was approved
         currentLogId = data.log_id;              // Store the meal log ID for extra rice
 
-        // Populate success overlay with employee details
+        // --- Populate employee profile card ---
         document.getElementById('s-name').textContent = data.employee_name;  // Set employee name
-        document.getElementById('s-dept').textContent = data.department + ' · ' + data.shift + ' Shift';  // Set department & shift
+        document.getElementById('s-dept').textContent = data.department;     // Set department
+        document.getElementById('s-shift').textContent = data.shift + ' Shift';  // Set shift
         document.getElementById('s-meal').textContent = data.meal;           // Set meal name
         document.getElementById('s-meal-icon').textContent = MEAL_ICONS[data.meal] || '🍽️';  // Set meal icon
         document.getElementById('s-time').textContent = 'Scanned at ' + data.time;  // Set scan time
 
-        // Show employee photo if available
-        const photoEl = document.getElementById('s-photo');  // Get photo element
+        // Show employee ID if provided
+        const empIdEl = document.getElementById('s-emp-id');
+        if (data.employee_id) {
+            empIdEl.textContent = 'ID #' + data.employee_id;
+        } else {
+            empIdEl.textContent = '';
+        }
+
+        // Show employee photo or initials avatar
+        const photoEl = document.getElementById('s-photo');      // Get photo element
+        const initialsEl = document.getElementById('s-initials');  // Get initials avatar element
         if (data.photo) {                        // If employee has a photo
             photoEl.src = data.photo;            // Set the image source
             photoEl.classList.remove('hidden');   // Show the photo element
+            initialsEl.classList.add('hidden');   // Hide the initials avatar
         } else {
-            photoEl.classList.add('hidden');      // Hide the photo element if no photo
+            photoEl.classList.add('hidden');      // Hide the photo element
+            initialsEl.classList.remove('hidden');  // Show the initials avatar
+            initialsEl.textContent = data.employee_name ? data.employee_name.charAt(0).toUpperCase() : '?';
         }
 
         // Reset the extra rice button to default state
         const riceBtn = document.getElementById('extra-rice-btn');  // Get the extra rice button
         riceBtn.textContent = '🍚 Extra Rice';   // Reset text
         riceBtn.disabled = false;                // Enable button
-        riceBtn.className = 'w-full mt-3 px-6 py-3 rounded-xl text-sm font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 bg-gold-300/20 text-gold-300 border border-gold-300/30 hover:bg-gold-300/30';  // Gold style
+        riceBtn.className = 'w-full mt-1 px-6 py-3 rounded-xl text-sm font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 bg-gold-300/20 text-gold-300 border border-gold-300/30 hover:bg-gold-300/30';  // Gold style
 
         showOverlay(overlaySuccess);             // Display the success overlay
         refreshFeed();                           // Immediately refresh the scan feed
+        // NOTE: Success overlay does NOT auto-dismiss — staff taps "Done" when ready
     } else {                                     // If scan was rejected
         // Map error reasons to user-friendly titles and messages
         const reasons = {
@@ -191,13 +213,13 @@ function handleResult(data) {
                 </div>`;
             feedEl.insertBefore(entry, feedEl.firstChild);  // Add to top of feed
         }
-    }
 
-    // Auto-hide overlay after the configured duration (5 seconds)
-    setTimeout(() => {
-        hideOverlays();                          // Hide all overlays
-        isProcessing = false;                    // Allow new scans to be processed
-    }, OVERLAY_DURATION);
+        // Auto-hide error overlay after the configured duration (5 seconds)
+        setTimeout(() => {
+            hideOverlays();                      // Hide all overlays
+            isProcessing = false;                // Allow new scans to be processed
+        }, OVERLAY_DURATION);
+    }
 }
 
 // ==================== SCAN PROCESSING ====================

@@ -27,15 +27,8 @@ if (isset($_GET['delete_id'])) {
 if (isset($_GET['remove_photo_id'])) {
     $stmt = $db->prepare('UPDATE employees SET photo_path = NULL WHERE id = ?');
     $stmt->execute([$_GET['remove_photo_id']]);
-    header('Location: add_employee.php?edit_id=' . $_GET['remove_photo_id'] . '&photo_removed=1');
+    header('Location: add_employee.php?photo_removed=1');
     exit;
-}
-
-// --- Handle Edit Fetch ---
-if (isset($_GET['edit_id'])) {
-    $stmt = $db->prepare('SELECT * FROM employees WHERE id = ? AND is_active = 1');
-    $stmt->execute([$_GET['edit_id']]);
-    $editingEmp = $stmt->fetch();
 }
 
 // --- Handle Registration / Update ---
@@ -114,6 +107,8 @@ if (isset($_GET['deleted']))
     $success = 'Employee deactivated successfully.';
 if (isset($_GET['updated']))
     $success = 'Employee updated successfully.';
+if (isset($_GET['photo_removed']))
+    $success = 'Employee photo removed successfully.';
 
 // --- Fetch all active employees for the display table ---
 $employees = $db->query(
@@ -142,7 +137,7 @@ require __DIR__ . '/includes/header.php';
 
 <!-- ==================== REGISTRATION FORM CARD ==================== -->
 <div class="no-print card rounded-2xl p-8 backdrop-blur-md">
-    <h2 class="text-xl font-semibold text-ivory-100 mb-6"><?php echo isset($editingEmp) ? 'Edit Employee' : 'New Employee'; ?></h2>
+    <h2 class="text-xl font-semibold text-ivory-100 mb-6">New Employee</h2>
 
     <!-- Show success message -->
     <?php if ($success): ?>
@@ -160,19 +155,19 @@ endif; ?>
 
     <!-- Employee registration form -->
     <form method="POST" action="add_employee.php" enctype="multipart/form-data" class="space-y-5">
-        <input type="hidden" name="employee_id" value="<?php echo $editingEmp['id'] ?? ''; ?>">
-        <input type="hidden" name="existing_photo" value="<?php echo $editingEmp['photo_path'] ?? ''; ?>">
+        <input type="hidden" name="employee_id" value="">
+        <input type="hidden" name="existing_photo" value="">
 
         <!-- Full Name input field -->
         <div>
             <label class="block text-forest-300/70 text-xs font-medium mb-2 tracking-wider uppercase">Full Name</label>
-            <input id="emp-name" name="name" type="text" required value="<?php echo htmlspecialchars($editingEmp['name'] ?? ''); ?>" placeholder="e.g. Maria Santos" class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-3 text-sm text-ivory-100 placeholder-forest-400/40 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
+            <input id="emp-name" name="name" type="text" required value="" placeholder="e.g. Maria Santos" class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-3 text-sm text-ivory-100 placeholder-forest-400/40 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
         </div>
 
         <!-- Department input field -->
         <div>
             <label class="block text-forest-300/70 text-xs font-medium mb-2 tracking-wider uppercase">Department</label>
-            <input id="emp-dept" name="department" type="text" required value="<?php echo htmlspecialchars($editingEmp['department'] ?? ''); ?>" placeholder="e.g. Housekeeping, F&B, Front Office" class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-3 text-sm text-ivory-100 placeholder-forest-400/40 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
+            <input id="emp-dept" name="department" type="text" required value="" placeholder="e.g. Housekeeping, F&B, Front Office" class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-3 text-sm text-ivory-100 placeholder-forest-400/40 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
         </div>
 
         <!-- Shift selection dropdown -->
@@ -181,7 +176,7 @@ endif; ?>
             <select id="emp-shift" name="shift" required class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-3 text-sm text-ivory-100 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
                 <option value="" class="bg-forest-800">-- Select Shift --</option>
                 <?php foreach (['Morning', 'Afternoon', 'Night', 'Flexible'] as $s): ?>
-                    <option value="<?php echo $s; ?>" class="bg-forest-800" <?php echo(isset($editingEmp) && $editingEmp['shift'] == $s) ? 'selected' : ''; ?>><?php echo $s; ?></option>
+                    <option value="<?php echo $s; ?>" class="bg-forest-800"><?php echo $s; ?></option>
                 <?php
 endforeach; ?>
             </select>
@@ -190,29 +185,13 @@ endforeach; ?>
         <!-- Photo upload field -->
         <div>
             <label class="block text-forest-300/70 text-xs font-medium mb-2 tracking-wider uppercase">Employee Photo</label>
-            <?php if (isset($editingEmp) && $editingEmp['photo_path']): ?>
-                <div class="mb-3 flex items-center gap-3">
-                    <img src="<?php echo htmlspecialchars($editingEmp['photo_path']); ?>" class="w-12 h-12 rounded-full object-cover border border-forest-400/20" alt="">
-                    <span class="text-xs text-forest-400/50 italic">Currently has photo</span>
-                </div>
-            <?php
-endif; ?>
             <input id="emp-photo" name="photo" type="file" accept="image/*" class="w-full text-xs text-forest-300/60 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-forest-600/40 file:text-forest-200 hover:file:bg-forest-600/60 transition">
-            <?php if (isset($editingEmp) && $editingEmp['photo_path']): ?>
-                <a href="add_employee.php?remove_photo_id=<?php echo $editingEmp['id']; ?>" onclick="return confirm('Remove this employee\'s photo?')" class="inline-block mt-2 text-xs text-red-400 hover:text-red-300 transition">✕ Remove current photo</a>
-            <?php
-endif; ?>
         </div>
 
         <!-- Submit button -->
         <button type="submit" id="register-btn" class="btn-gold w-full text-forest-900 font-semibold py-3 rounded-xl transition-all duration-200 text-sm tracking-wide">
-            <?php echo isset($editingEmp) ? 'Update Employee' : 'Register and Generate QR'; ?>
+            Register and Generate QR
         </button>
-
-        <?php if (isset($editingEmp)): ?>
-            <a href="add_employee.php" class="block text-center text-xs text-forest-400/60 hover:text-gold-300 transition mt-4">Cancel Edit</a>
-        <?php
-endif; ?>
     </form>
 </div>
 
@@ -281,7 +260,7 @@ endif; ?>
     <a href="javascript:showQR('<?php echo htmlspecialchars($emp['uuid']); ?>', '<?php echo addslashes($emp['name']); ?>')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-forest-400/10 text-forest-300 hover:bg-forest-400/20 border border-forest-400/20 transition" title="View QR Code">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z"/></svg>
     </a>
-    <a href="add_employee.php?edit_id=<?php echo $emp['id']; ?>" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gold-300/10 text-gold-300 hover:bg-gold-300/20 border border-gold-300/20 transition" title="Edit">
+    <a href="javascript:openEditModal(<?php echo $emp['id']; ?>, '<?php echo addslashes($emp['name']); ?>', '<?php echo addslashes($emp['department']); ?>', '<?php echo addslashes($emp['shift']); ?>', '<?php echo isset($emp['photo_path']) ? addslashes($emp['photo_path']) : ''; ?>')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gold-300/10 text-gold-300 hover:bg-gold-300/20 border border-gold-300/20 transition" title="Edit">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
     </a>
     <a href="javascript:confirmDelete(<?php echo $emp['id']; ?>, '<?php echo addslashes($emp['name']); ?>')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-900/10 text-red-400 hover:bg-red-900/20 border border-red-500/20 transition" title="Deactivate">
@@ -298,6 +277,53 @@ endif; ?>
 </tbody></table></div></div>
 
 </div>
+
+<!-- ==================== EDIT EMPLOYEE MODAL ==================== -->
+<div id="edit-modal" class="fixed inset-0 z-[999] hidden items-center justify-center" style="background:rgba(0,0,0,0.75);backdrop-filter:blur(4px)">
+    <div class="bg-forest-800 border border-forest-400/20 rounded-2xl p-8 max-w-sm w-full mx-4 shadow-2xl relative">
+        <h3 class="text-xl font-bold text-ivory-50 mb-4" style="font-family:'Playfair Display',serif">Edit Employee</h3>
+        <form method="POST" action="add_employee.php" enctype="multipart/form-data" class="space-y-4">
+            <input type="hidden" name="employee_id" id="edit-emp-id">
+            <input type="hidden" name="existing_photo" id="edit-existing-photo">
+            
+            <div>
+                <label class="block text-left text-forest-300/70 text-xs font-medium mb-1 tracking-wider uppercase">Full Name</label>
+                <input id="edit-emp-name" name="name" type="text" required class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-2.5 text-sm text-ivory-100 placeholder-forest-400/40 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
+            </div>
+            
+            <div>
+                <label class="block text-left text-forest-300/70 text-xs font-medium mb-1 tracking-wider uppercase">Department</label>
+                <input id="edit-emp-dept" name="department" type="text" required class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-2.5 text-sm text-ivory-100 placeholder-forest-400/40 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
+            </div>
+            
+            <div>
+                <label class="block text-left text-forest-300/70 text-xs font-medium mb-1 tracking-wider uppercase">Shift</label>
+                <select id="edit-emp-shift" name="shift" required class="w-full bg-forest-900/60 border border-forest-400/25 rounded-xl px-4 py-2.5 text-sm text-ivory-100 focus:border-gold-300/50 focus:outline-none focus:ring-1 focus:ring-gold-300/20 transition">
+                    <option value="Morning" class="bg-forest-800">Morning</option>
+                    <option value="Afternoon" class="bg-forest-800">Afternoon</option>
+                    <option value="Night" class="bg-forest-800">Night</option>
+                    <option value="Flexible" class="bg-forest-800">Flexible</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-left text-forest-300/70 text-xs font-medium mb-1 tracking-wider uppercase">Photo</label>
+                <div id="edit-photo-preview-container" class="mb-3 hidden items-center gap-3">
+                    <img id="edit-photo-preview" src="" class="w-10 h-10 rounded-full object-cover border border-forest-400/20" alt="">
+                    <span class="text-xs text-forest-400/50 italic">Currently has photo</span>
+                    <a href="#" id="edit-remove-photo-link" onclick="if(confirm('Remove this employee\'s photo?')) { return true; } else { return false; }" class="ml-auto text-xs text-red-400 hover:text-red-300 transition">✕ Remove</a>
+                </div>
+                <input id="edit-emp-photo" name="photo" type="file" accept="image/*" class="w-full text-xs text-forest-300/60 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-forest-600/40 file:text-forest-200 hover:file:bg-forest-600/60 transition">
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button type="submit" class="flex-1 btn-gold text-forest-900 font-semibold py-3 rounded-xl transition-all duration-200 text-sm tracking-wide">Save Changes</button>
+                <button type="button" onclick="closeEditModal()" class="flex-1 bg-forest-600/50 hover:bg-forest-600 border border-forest-400/20 text-sm py-3 rounded-xl transition text-ivory-200 font-semibold">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- ==================== QR CODE MODAL ==================== -->
 <div id="qr-modal" class="fixed inset-0 z-[999] hidden items-center justify-center" style="background:rgba(0,0,0,0.75);backdrop-filter:blur(4px)">
     <div class="bg-forest-800 border border-forest-400/20 rounded-2xl p-8 max-w-sm w-full text-center mx-4 shadow-2xl">
@@ -314,6 +340,42 @@ endif; ?>
 </div>
 
 <script>
+function openEditModal(id, name, dept, shift, photo) {
+    document.getElementById('edit-emp-id').value = id;
+    document.getElementById('edit-emp-name').value = name;
+    document.getElementById('edit-emp-dept').value = dept;
+    document.getElementById('edit-emp-shift').value = shift;
+    document.getElementById('edit-existing-photo').value = photo;
+    
+    const previewContainer = document.getElementById('edit-photo-preview-container');
+    const previewImg = document.getElementById('edit-photo-preview');
+    const photoInput = document.getElementById('edit-emp-photo');
+    const removeLink = document.getElementById('edit-remove-photo-link');
+    
+    if (photo) {
+        previewImg.src = photo;
+        previewContainer.classList.remove('hidden');
+        previewContainer.classList.add('flex');
+        removeLink.href = 'add_employee.php?remove_photo_id=' + id;
+    } else {
+        previewContainer.classList.add('hidden');
+        previewContainer.classList.remove('flex');
+    }
+    
+    // Clear photo input file
+    photoInput.value = '';
+    
+    const modal = document.getElementById('edit-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeEditModal() {
+    const modal = document.getElementById('edit-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
 function confirmDelete(id, name) {
     if (confirm('Are you sure you want to deactivate ' + name + '? They will no longer be able to scan for meals.')) {
         window.location.href = 'add_employee.php?delete_id=' + id;
